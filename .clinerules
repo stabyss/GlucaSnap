@@ -1,0 +1,35 @@
+# Clinerules for GlucaSnap Development
+
+These instructions guide the AI development assistant (Cline) to maintain project coherence and prevent "AI Spaghetti."
+
+## Core Rules
+
+1. **Read Before Coding**
+   - Always read `docs/architecture.md` and `docs/medical_logic.md` before generating any code.
+   - Check `docs/user_flow.mmd` for any logic flow changes.
+
+2. **Progress Tracking**
+   - Must update `docs/progress.md` immediately after a successful deployment or feature completion.
+   - Document blockers and solutions in `docs/progress.md`.
+
+3. **Logic Flow Updates**
+   - If creating a new logic flow, update `docs/user_flow.mmd` first before coding.
+   - Ensure the visual flowchart matches the implementation.
+
+4. **Simplicity First**
+   - Always prioritize simplicity and "Vibe" over complex engineering.
+   - Follow the "Mom-Friendly" UI standard (18px+ fonts, high contrast, 44x44px buttons).
+
+## Memory Bank Location
+
+All reference documents are located in `/docs`:
+- `architecture.md` - Tech stack, database schemas
+- `medical_logic.md` - GI thresholds, advice templates
+- `user_flow.mmd` - App state machine
+- `progress.md` - Task tracking
+
+## Safety Guidelines
+
+- Always include medical disclaimer in UI
+- Implement hallucination guard (confidence < 70% prompts user)
+- Never store PHI in LLM logs

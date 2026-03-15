@@ -1,0 +1,114 @@
+stateDiagram-v2
+    [*] --> Idle
+    
+    %% Capture Flow
+    Idle --> CameraReady: User opens app
+    CameraReady --> PhotoCapture: Tap camera button
+    PhotoCapture --> Analyzing: Photo taken/uploaded
+    
+    %% AI Analysis Flow
+    Analyzing --> GeneratorAgent: Send to Claude 3.5 Sonnet
+    GeneratorAgent --> FoodIdentified: AI identifies food & GI
+    FoodIdentified --> EvaluatorAgent: Verify food identification
+    EvaluatorAgent --> Classification: Cross-check & validate
+    
+    %% Confidence Check
+    Classification --> HighConfidence: Confidence >= 70%
+    Classification --> LowConfidence: Confidence < 70%
+    LowConfidence --> UserVerification: Prompt user input
+    
+    %% GI Classification
+    HighConfidence --> CheckGI: Calculate average GI
+    UserVerification --> CheckGI: User confirms food items
+    
+    CheckGI --> LowGI: GI < 55
+    CheckGI --> MediumGI: GI 56-69
+    CheckGI --> HighGI: GI 70+
+    
+    %% Display Results
+    LowGI --> ShowGreenLight: 🟢 Display stoplight
+    MediumGI --> ShowYellowLight: 🟡 Display stoplight
+    HighGI --> ShowRedLight: 🔴 Display stoplight
+    
+    ShowGreenLight --> DisplayTips: Show 2-3 tips
+    ShowYellowLight --> DisplayTips: Show 2-3 tips
+    ShowRedLight --> DisplayTips: Show 2-3 tips
+    
+    DisplayTips --> SaveMeal: Store in Supabase
+    SaveMeal --> ShowHistory: Update meal history
+    
+    %% Correction Flow
+    ShowHistory --> CorrectionInput: User enters override
+    CorrectionInput --> ApplyCorrection: Update meal record
+    ApplyCorrection --> ShowHistory
+    
+    ShowHistory --> Idle: New meal
+    
+    %% MCP Integration (Optional)
+    ShowHistory --> FamilySync: Google Sheets MCP
+    CheckGI --> GILookup: Web Search MCP for rare ingredients
+    
+    %% End States
+    FamilySync --> [*]
+    GILookup --> Classification
+```
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App
+    participant OpenRouter
+    participant Evaluator
+    participant Supabase
+    
+    User->>App: Take photo
+    App->>App: Show "Analyzing..." spinner
+    App->>OpenRouter: Send image to Claude 3.5
+    OpenRouter-->>App: Food list + GI estimates
+    
+    App->>Evaluator: Verify food identification
+    Evaluator-->>App: Confirmed items + confidence
+    
+    alt Confidence < 70%
+        App->>User: "What's on the plate?"
+        User->>App: User input
+    end
+    
+    App->>App: Classify GI (Red/Yellow/Green)
+    App->>User: Display stoplight + tips
+    App->>Supabase: Save meal record
+    Supabase-->>App: Confirm save
+    
+    Note over User: Medical disclaimer shown
+```
+
+```mermaid
+flowchart TD
+    A[User Takes Photo] --> B[Show Optimistic UI]
+    B --> C[Send to OpenRouter]
+    C --> D[Claude 3.5 Identifies Food]
+    D --> E[Evaluator Agent Verifies]
+    E --> F{Confidence >= 70%?}
+    
+    F -->|Yes| G[Calculate GI Score]
+    F -->|No| H[Ask User: "What's on plate?"]
+    H --> I[User Provides Input]
+    I --> G
+    
+    G --> J{GI < 55?}
+    J -->|Yes| K[🟢 Low GI]
+    J -->|No| L{GI <= 69?}
+    L -->|Yes| M[🟡 Medium GI]
+    L -->|No| N[🔴 High GI]
+    
+    K --> O[Show Green Stoplight]
+    M --> O
+    N --> O
+    
+    O --> P[Display 2-3 Tips]
+    P --> Q[Save to Supabase]
+    Q --> R[Show Meal History]
+    
+    style K fill:#90EE90
+    style M fill:#FFFFE0
+    style N fill:#FFB6C1
