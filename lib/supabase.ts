@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 // Supabase client for server-side operations (API routes)
 // Uses environment variables from .env.local
@@ -13,19 +13,20 @@ const isMockMode = !supabaseUrl ||
                    supabaseUrl.includes('your_supabase') ||
                    supabaseAnonKey === 'your_supabase_anon_key_here';
 
-// Create Supabase client or mock based on configuration
+// Create Supabase client with simplified typing using 'any' to avoid union type issues
 export const supabase = isMockMode ? (() => {
   console.warn('⚠️  Supabase credentials not configured. Using mock mode for UI testing.');
   
   // Helper to create chainable query builder that mimics Supabase response shape
   const createQueryBuilder = () => {
-    const queryBuilder = {
+    const queryBuilder: any = {
       select: () => queryBuilder,
       order: () => queryBuilder,
       limit: async () => ({ data: [], error: null }),
       insert: async (data: any) => ({ data: null, error: null }),
       update: async (data: any) => ({ data: null, error: null }),
-      delete: async () => ({ data: null, error: null }),
+      delete: () => queryBuilder,
+      eq: async () => ({ data: null, error: null }),
     };
     
     // Make it thenable so it can be awaited

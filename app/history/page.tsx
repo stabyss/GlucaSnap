@@ -35,10 +35,12 @@ export default function HistoryPage() {
   async function fetchMeals() {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      const result = await supabase
         .from("meals")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false }) as any;
+      
+      const { data, error } = result;
 
       if (error) throw error;
 
